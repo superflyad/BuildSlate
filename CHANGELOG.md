@@ -4,6 +4,10 @@ Changes to the BuildSlate software and repository workflow are recorded here. En
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-08
+
+- Improved the assembly viewer with differentiated surface finishes, clearer CAD feature edges, brighter part selection, hover evidence and dimensions, wider model framing, and a one-click internal view with separate cover-glass, display-layer, and thermal-layer controls. The geometry and evidence classes remain provisional.
+
 - Screen Kadi's published 7-inch AMOLED panel dimensions and tolerances against the current body and display reserve; retain the blocked display gate and show the source in the public viewer.
 
 - Require a netlist-verified rank-select connection for every board DRAM package and reject reused selects or missing packages in the 128 GB platform map.

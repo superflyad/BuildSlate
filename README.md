@@ -19,7 +19,7 @@ BuildSlate connects specifications, assumptions, evidence, models, and gate deci
 - **Understand the system:** [architecture](ARCHITECTURE.md) and [documentation index](docs/README.md)
 - **Contribute:** [repository standards](docs/standards/repository.md) and [contribution guide](CONTRIBUTING.md)
 
-**Hardware status: no build package and no functional device proof.** The [editable concept CAD](cad/slate-pocket-v1r/concept-cad/README.md) has a 41-solid baseline, two 45-solid eight-package memory alternatives, a 46-solid rejected larger-package phone layout, a 46-solid compact-memory phone outline study, a 41-solid drawing-based USB envelope study, and a 41-solid rejected battery pack study; all use assumed placements. v1R has zero selected parts in its sourcing strategy, no released electrical or mechanical design, and no measured integrated prototype. A builder cannot use these files to make a demonstrated working phone. See the [build-to-function gate](docs/engineering/build_to_function.md), run `buildslate hardware`, or open the public viewer's [Hardware tab](https://superflyad.github.io/BuildSlate/?tab=hardware). The [dashboard](reports/program/dashboard.md) tracks the wider program blockers. Software release [v0.1.0](https://github.com/superflyad/BuildSlate/releases/tag/v0.1.0) does not change the hardware status.
+**Hardware status: no build package and no functional device proof.** The [editable concept CAD](cad/slate-pocket-v1r/concept-cad/README.md) has a 41-solid baseline, two 45-solid eight-package memory alternatives, a 46-solid rejected larger-package phone layout, a 46-solid compact-memory phone outline study, a 41-solid drawing-based USB envelope study, and a 41-solid rejected battery pack study; all use assumed placements. v1R has zero selected parts in its sourcing strategy, no released electrical or mechanical design, and no measured integrated prototype. A builder cannot use these files to make a demonstrated working phone. See the [build-to-function gate](docs/engineering/build_to_function.md), run `buildslate hardware`, or open the public viewer's [Hardware tab](https://superflyad.github.io/BuildSlate/?tab=hardware). The [dashboard](reports/program/dashboard.md) tracks the wider program blockers. Software release [v0.2.0](https://github.com/superflyad/BuildSlate/releases/tag/v0.2.0) does not change the hardware status.
 
 The [EVT0 incoming inspection](validation/evt0/README.md) requires measured mass and external dimensions within the active v1R profile before the physical build can count toward a functional evidence gate. The current upper limits are 350 g and 180 × 95 × 9.5 mm; the thickness fallback requires controlled change approval.
 
@@ -87,7 +87,7 @@ The package contains CLI code, not the engineering input files. From another wor
 buildslate --repo-root /path/to/BuildSlate status
 ```
 
-The [v0.1.0 release](https://github.com/superflyad/BuildSlate/releases/tag/v0.1.0) provides a wheel, source distribution, and static viewer archive. No PyPI publication is configured.
+The [v0.2.0 release](https://github.com/superflyad/BuildSlate/releases/tag/v0.2.0) provides a wheel, source distribution, and static viewer archive. No PyPI publication is configured.
 
 ## Inspect the assembly
 

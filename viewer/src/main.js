@@ -45,6 +45,9 @@ const state = {
   search: "",
   activeGroup: null,
   shell: true,
+  glass: true,
+  displayLayers: true,
+  thermalLayers: true,
   keepouts: false,
   deferred: false,
   proofConflicts: false,
@@ -69,6 +72,8 @@ camera.up.set(0, 0, 1);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 renderer.localClippingEnabled = true;
 viewport.append(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -79,19 +84,23 @@ controls.maxDistance = 1600;
 controls.target.set(90, 47.5, 4.75);
 camera.position.set(250, -185, 145);
 controls.update();
-scene.add(new THREE.HemisphereLight(0xe8f2ff, 0x34485a, 2.5));
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+scene.add(new THREE.HemisphereLight(0xdceaff, 0x263b51, 1.6));
+const keyLight = new THREE.DirectionalLight(0xfff2da, 2.6);
 keyLight.position.set(80, -50, 180);
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0x82a9ed, 1.3);
+const rimLight = new THREE.DirectionalLight(0x8dbbff, 1.5);
 rimLight.position.set(-120, 150, 80);
 scene.add(rimLight);
+const fillLight = new THREE.DirectionalLight(0xe4eeff, 0.7);
+fillLight.position.set(180, 140, -50);
+scene.add(fillLight);
 const ground = new THREE.GridHelper(280, 14, 0x385067, 0x23374a);
 ground.rotation.x = Math.PI / 2;
 ground.position.set(90, 47.5, -8);
 scene.add(ground);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+const hoverCard = document.querySelector("#hover-card");
 let selectionBox = null;
 const sectionPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 90);
 const sectionGuide = new THREE.Group();
@@ -656,12 +665,17 @@ function updateVisibility() {
           ? 0xe5a45c
           : highlight && proof.reservation_conflict_ids.length
             ? 0xb598e8
-            : colors[part.group];
+            : part.id === "cover_glass"
+              ? 0x557b9f
+              : colors[part.group];
     mesh.material.color.setHex(tint);
     mesh.visible =
       (!state.isolated || part.id === state.isolated) &&
       (!state.activeGroup || part.group === state.activeGroup) &&
       (state.shell || part.group !== "exterior") &&
+      (state.glass || part.id !== "cover_glass") &&
+      (state.displayLayers || part.group !== "display") &&
+      (state.thermalLayers || part.group !== "thermal") &&
       (state.deferred || part.active);
     const spread =
       {
@@ -680,15 +694,29 @@ function updateVisibility() {
       }[part.group] || 0;
     mesh.position.z = baseZ.get(part.id) + spread * state.explode * 9;
     mesh.material.opacity =
-      part.id === state.selected
-        ? 1
+      part.id === "cover_glass"
+        ? part.id === state.selected
+          ? 0.5
+          : 0.1
         : part.group === "exterior"
-          ? 0.38
+          ? part.id === state.selected
+            ? 0.8
+            : 0.42
           : part.group === "display"
-            ? 0.78
-            : 0.94;
+            ? 0.9
+            : 1;
     mesh.material.transparent = mesh.material.opacity < 1;
     mesh.material.depthWrite = mesh.material.opacity >= 1;
+    const edges = mesh.userData.featureEdges;
+    if (edges) {
+      edges.visible = mesh.visible;
+      edges.material.opacity =
+        part.id === state.selected
+          ? 0.85
+          : part.group === "exterior"
+            ? 0.38
+            : 0.55;
+    }
   }
   keepoutMeshes.forEach((mesh) => {
     mesh.visible = state.keepouts && !state.isolated;
@@ -774,8 +802,14 @@ function revealPart(part) {
     document.querySelector("#part-search").value = "";
   }
   if (part.group === "exterior") state.shell = true;
+  if (part.id === "cover_glass") state.glass = true;
+  if (part.group === "display") state.displayLayers = true;
+  if (part.group === "thermal") state.thermalLayers = true;
   if (!part.active) state.deferred = true;
   document.querySelector("#shell-toggle").checked = state.shell;
+  document.querySelector("#glass-toggle").checked = state.glass;
+  document.querySelector("#display-toggle").checked = state.displayLayers;
+  document.querySelector("#thermal-toggle").checked = state.thermalLayers;
   document.querySelector("#deferred-toggle").checked = state.deferred;
 }
 function selectPart(id) {
@@ -864,7 +898,8 @@ function setView(view) {
     2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
   const radius = Math.hypot(extent.length, extent.width, extent.thickness) / 2;
   const distance =
-    (radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2)) * 1.12;
+    (radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2)) *
+    (camera.aspect < 1.4 ? 0.96 : 0.78);
   camera.up.set(
     0,
     view === "front" || view === "rear" ? 1 : 0,
@@ -909,7 +944,7 @@ function makeKeepouts() {
     mesh.add(edges);
   }
 }
-renderer.domElement.addEventListener("click", (event) => {
+function partAtPointer(event) {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.set(
     ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -920,7 +955,24 @@ renderer.domElement.addEventListener("click", (event) => {
     [...meshes.values()].filter((mesh) => mesh.visible),
     false,
   );
-  if (hits.length) selectPart(hits[0].object.userData.partId);
+  return hits[0]?.object.userData.partId;
+}
+renderer.domElement.addEventListener("pointermove", (event) => {
+  const id = partAtPointer(event);
+  const part = state.assembly?.parts.find((item) => item.id === id);
+  hoverCard.hidden = !part;
+  renderer.domElement.style.cursor = part ? "pointer" : "grab";
+  if (!part) return;
+  hoverCard.innerHTML = `<strong>${esc(part.label)}</strong><span>${esc(labels[part.group])} · ${esc(part.evidence_class.replaceAll("_", " "))}</span><small>${esc(part.box_mm.slice(3).join(" × "))} mm · Click to inspect</small>`;
+  hoverCard.style.left = `${Math.min(event.offsetX + 18, viewport.clientWidth - hoverCard.offsetWidth - 12)}px`;
+  hoverCard.style.top = `${Math.max(12, event.offsetY - hoverCard.offsetHeight - 14)}px`;
+});
+renderer.domElement.addEventListener("pointerleave", () => {
+  hoverCard.hidden = true;
+});
+renderer.domElement.addEventListener("click", (event) => {
+  const id = partAtPointer(event);
+  if (id) selectPart(id);
 });
 document.querySelector("#part-search").addEventListener("input", (event) => {
   state.search = event.target.value.trim().toLowerCase();
@@ -939,6 +991,18 @@ document.querySelector("#show-all").addEventListener("click", () => {
 document
   .querySelector("#fit-model")
   .addEventListener("click", () => setView("iso"));
+document.querySelector("#reveal-internals").addEventListener("click", () => {
+  state.glass = false;
+  state.displayLayers = false;
+  state.thermalLayers = false;
+  state.explode = 0.65;
+  document.querySelector("#glass-toggle").checked = false;
+  document.querySelector("#display-toggle").checked = false;
+  document.querySelector("#thermal-toggle").checked = false;
+  document.querySelector("#explode").value = "65";
+  document.querySelector("#explode-value").textContent = "65%";
+  updateVisibility();
+});
 document.querySelector("#immersive-view").addEventListener("click", () => {
   setImmersive(!state.immersive);
 });
@@ -973,6 +1037,9 @@ document.querySelector("#explode").addEventListener("input", (event) => {
 });
 for (const [id, key] of [
   ["shell-toggle", "shell"],
+  ["glass-toggle", "glass"],
+  ["display-toggle", "displayLayers"],
+  ["thermal-toggle", "thermalLayers"],
   ["keepouts-toggle", "keepouts"],
   ["deferred-toggle", "deferred"],
   ["proof-toggle", "proofConflicts"],
@@ -1011,6 +1078,7 @@ for (const tab of ["inspect", "program", "proof", "hardware"])
   });
 
 function displayModel(model) {
+  hoverCard.hidden = true;
   for (const [id, mesh] of meshes) mesh.position.z = baseZ.get(id);
   if (modelRoot) scene.remove(modelRoot);
   if (selectionBox) {
@@ -1042,13 +1110,31 @@ function displayModel(model) {
     if (!part) return;
     object.userData.partId = id;
     if (!object.userData.buildslateMaterial) {
-      object.material = new THREE.MeshStandardMaterial({
-        color: colors[part.group],
-        metalness: part.group === "exterior" ? 0.5 : 0.15,
-        roughness: 0.58,
+      const isGlass = id === "cover_glass";
+      const isFrame = part.group === "exterior" && !isGlass;
+      const isBoard = part.group === "pcb";
+      const isSilicon = ["compute", "memory", "storage"].includes(part.group);
+      object.material = new THREE.MeshPhysicalMaterial({
+        color: isGlass ? 0x557b9f : colors[part.group],
+        metalness: isFrame ? 0.68 : isSilicon ? 0.18 : 0.04,
+        roughness: isGlass ? 0.2 : isFrame ? 0.32 : isBoard ? 0.76 : 0.48,
+        clearcoat: isGlass ? 0.8 : isBoard ? 0.2 : 0,
+        clearcoatRoughness: isGlass ? 0.12 : 0.4,
         flatShading: model === "assembly",
         side: THREE.DoubleSide,
       });
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(object.geometry, 28),
+        new THREE.LineBasicMaterial({
+          color: isGlass ? 0x9ec8e9 : isBoard ? 0x9cffe5 : 0xd5e3f1,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        }),
+      );
+      edges.raycast = () => {};
+      object.add(edges);
+      object.userData.featureEdges = edges;
       object.userData.buildslateMaterial = true;
     }
     meshes.set(id, object);

@@ -122,7 +122,15 @@
             class="viewport"
             role="img"
             aria-label="Interactive 3D provisional phone assembly"
-          ></div>
+          >
+            <div class="viewport-guide" aria-hidden="true">
+              <strong>CONCEPT GEOMETRY</strong>
+              <span
+                >Drag to orbit · Scroll to zoom · Click a part to inspect</span
+              >
+            </div>
+            <div id="hover-card" class="hover-card" hidden></div>
+          </div>
           <div class="stage-actions">
             <div class="view-buttons" role="group" aria-label="Camera view">
               <button data-view="iso" class="active">3D</button
@@ -131,6 +139,9 @@
               ><button data-view="side">Side</button>
             </div>
             <div class="stage-tools">
+              <button id="reveal-internals" class="fit-button" type="button">
+                Reveal internals
+              </button>
               <button id="fit-model" class="fit-button" type="button">
                 Fit model
               </button>
@@ -159,6 +170,18 @@
               <label
                 ><input id="shell-toggle" type="checkbox" checked /><span
                   >Exterior</span
+                ></label
+              ><label
+                ><input id="glass-toggle" type="checkbox" checked /><span
+                  >Cover glass</span
+                ></label
+              ><label
+                ><input id="display-toggle" type="checkbox" checked /><span
+                  >Display layers</span
+                ></label
+              ><label
+                ><input id="thermal-toggle" type="checkbox" checked /><span
+                  >Thermal layers</span
                 ></label
               ><label
                 ><input id="keepouts-toggle" type="checkbox" /><span

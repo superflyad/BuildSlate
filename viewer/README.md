@@ -28,6 +28,8 @@ Open the local address printed by Vite. If the assembly check reports stale outp
 | Fit model, Expand view | Restore the assembly camera or give the model the full browser area. Press Escape to leave the expanded view. |
 | Search and Systems | Find components or filter a subsystem; **Show all** restores the list. |
 | Explode assembly | Separate the solids to see the internal arrangement. |
+| Reveal internals | Separate the solids and hide the cover glass, display, and thermal layers to expose the planning packages. The individual layer toggles can restore those surfaces. |
+| Hover a part | See its name, evidence class, and envelope size before selecting it. |
 | Section cut | Clip the model along X, Y, or Z; move the slider to position the cut in millimeters. The plane is a visual inspection aid, not an interference result. |
 | Exterior | Hide or show the outer shell to expose internal parts. |
 | Keepouts | Show reserved regions that should remain clear. |

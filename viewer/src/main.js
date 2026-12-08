@@ -55,6 +55,7 @@ const state = {
   isolated: null,
   section: { enabled: false, axis: "x", fraction: 0.5 },
   immersive: false,
+  preview: false,
   view: "iso",
   tab: ["inspect", "program", "proof", "hardware"].includes(requestedTab)
     ? requestedTab
@@ -121,6 +122,244 @@ const sectionEdge = new THREE.LineLoop(
 sectionGuide.add(sectionFace, sectionEdge);
 sectionGuide.visible = false;
 scene.add(sectionGuide);
+
+function makePhoneScreen() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 590;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, 1200, 590);
+  ctx.fillStyle = "#030b17";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 1200, 590, 46);
+  ctx.fill();
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(20, 20, 1160, 550, 35);
+  ctx.clip();
+  const background = ctx.createLinearGradient(0, 0, 1200, 590);
+  background.addColorStop(0, "#143d66");
+  background.addColorStop(0.5, "#172a5d");
+  background.addColorStop(1, "#0a1837");
+  ctx.fillStyle = background;
+  ctx.fillRect(20, 20, 1160, 550);
+  const glow = ctx.createRadialGradient(780, 160, 20, 780, 160, 550);
+  glow.addColorStop(0, "#63bdc088");
+  glow.addColorStop(1, "#63bdc000");
+  ctx.fillStyle = glow;
+  ctx.fillRect(20, 20, 1160, 550);
+  ctx.fillStyle = "#7ed3cf25";
+  ctx.beginPath();
+  ctx.moveTo(390, 590);
+  ctx.bezierCurveTo(620, 140, 950, 480, 1200, 90);
+  ctx.lineTo(1200, 590);
+  ctx.fill();
+  ctx.fillStyle = "#c2a7f521";
+  ctx.beginPath();
+  ctx.moveTo(580, 590);
+  ctx.bezierCurveTo(840, 260, 940, 430, 1200, 270);
+  ctx.lineTo(1200, 590);
+  ctx.fill();
+  ctx.fillStyle = "#e8f6ff";
+  ctx.font = "600 24px system-ui";
+  ctx.fillText("9:41", 60, 68);
+  ctx.font = "500 18px system-ui";
+  ctx.fillText("TUE 8 DEC", 1030, 66);
+  ctx.font = "600 22px system-ui";
+  ctx.fillText("SLATE", 60, 160);
+  ctx.font = "300 91px system-ui";
+  ctx.fillText("Make room", 55, 258);
+  ctx.fillText("for more.", 55, 352);
+  ctx.font = "400 23px system-ui";
+  ctx.fillStyle = "#bcd9ec";
+  ctx.fillText("A clearer view of everything that matters.", 62, 402);
+  ctx.fillStyle = "#ffffff1c";
+  ctx.beginPath();
+  ctx.roundRect(812, 130, 295, 205, 27);
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff4d";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#dceefa";
+  ctx.font = "600 19px system-ui";
+  ctx.fillText("TODAY", 846, 174);
+  ctx.font = "300 67px system-ui";
+  ctx.fillText("72°", 842, 257);
+  ctx.font = "400 18px system-ui";
+  ctx.fillText("A bright start", 849, 301);
+  const apps = [
+    ["Calls", "#66ceb6", "◖"],
+    ["Messages", "#8da9fa", "●"],
+    ["Camera", "#d6a4ef", "◎"],
+    ["Photos", "#f5bc81", "✦"],
+    ["Files", "#89bbf2", "▣"],
+  ];
+  apps.forEach(([label, color, glyph], index) => {
+    const x = 65 + index * 122;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, 468, 66, 66, 17);
+    ctx.fill();
+    ctx.fillStyle = "#142842";
+    ctx.font = "600 38px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(glyph, x + 33, 515);
+    ctx.fillStyle = "#e7f4fb";
+    ctx.font = "500 16px system-ui";
+    ctx.fillText(label, x + 33, 556);
+  });
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#d9eefa99";
+  ctx.font = "600 16px system-ui";
+  ctx.fillText("ILLUSTRATIVE INTERFACE", 844, 518);
+  ctx.restore();
+  ctx.fillStyle = "#020814";
+  ctx.beginPath();
+  ctx.roundRect(550, 23, 100, 19, 10);
+  ctx.fill();
+  ctx.fillStyle = "#19354d";
+  ctx.beginPath();
+  ctx.arc(630, 32, 5, 0, Math.PI * 2);
+  ctx.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(169, 83),
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      toneMapped: false,
+    }),
+  );
+  mesh.position.set(90, 47.5, 9.56);
+  mesh.visible = false;
+  mesh.raycast = () => {};
+  scene.add(mesh);
+  return mesh;
+}
+const phoneScreen = makePhoneScreen();
+function makePresentationDetails() {
+  const details = new THREE.Group();
+  const rearCanvas = document.createElement("canvas");
+  rearCanvas.width = 1200;
+  rearCanvas.height = 633;
+  const rear = rearCanvas.getContext("2d");
+  const finish = rear.createLinearGradient(0, 0, 1200, 633);
+  finish.addColorStop(0, "#526980");
+  finish.addColorStop(0.48, "#31465f");
+  finish.addColorStop(1, "#192b41");
+  rear.fillStyle = finish;
+  rear.beginPath();
+  rear.roundRect(0, 0, 1200, 633, 38);
+  rear.fill();
+  rear.save();
+  rear.beginPath();
+  rear.roundRect(0, 0, 1200, 633, 38);
+  rear.clip();
+  rear.strokeStyle = "#b0c8dc24";
+  rear.lineWidth = 110;
+  rear.beginPath();
+  rear.moveTo(-90, 550);
+  rear.bezierCurveTo(300, 490, 720, 310, 1290, 100);
+  rear.stroke();
+  rear.fillStyle = "#e0ebf4";
+  rear.font = "600 47px system-ui";
+  rear.fillText("SLATE", 76, 540);
+  rear.font = "500 19px system-ui";
+  rear.fillStyle = "#c3d7e8";
+  rear.fillText("POCKET v1R  ·  VISUAL CONCEPT", 78, 578);
+  rear.restore();
+  const rearTexture = new THREE.CanvasTexture(rearCanvas);
+  rearTexture.colorSpace = THREE.SRGBColorSpace;
+  rearTexture.anisotropy = Math.min(
+    renderer.capabilities.getMaxAnisotropy(),
+    8,
+  );
+  const rearSurface = new THREE.Mesh(
+    new THREE.PlaneGeometry(180, 95),
+    new THREE.MeshBasicMaterial({
+      map: rearTexture,
+      transparent: true,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  rearSurface.position.set(90, 47.5, -0.08);
+  rearSurface.rotation.y = Math.PI;
+  details.add(rearSurface);
+  const island = new THREE.Shape();
+  island.moveTo(-21, -10);
+  island.lineTo(21, -10);
+  island.quadraticCurveTo(25, -10, 25, -6);
+  island.lineTo(25, 6);
+  island.quadraticCurveTo(25, 10, 21, 10);
+  island.lineTo(-21, 10);
+  island.quadraticCurveTo(-25, 10, -25, 6);
+  island.lineTo(-25, -6);
+  island.quadraticCurveTo(-25, -10, -21, -10);
+  const panel = new THREE.Mesh(
+    new THREE.ShapeGeometry(island),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x314962,
+      metalness: 0.58,
+      roughness: 0.28,
+      clearcoat: 0.7,
+      side: THREE.DoubleSide,
+    }),
+  );
+  panel.position.set(112, 78, -0.18);
+  details.add(panel);
+  for (const x of [99, 114]) {
+    const lens = new THREE.Mesh(
+      new THREE.CircleGeometry(4.1, 48),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x070e19,
+        metalness: 0.3,
+        roughness: 0.12,
+        side: THREE.DoubleSide,
+      }),
+    );
+    lens.position.set(x, 78, -0.26);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(4.5, 0.55, 12, 48),
+      new THREE.MeshStandardMaterial({
+        color: 0xb3c5d2,
+        metalness: 0.85,
+        roughness: 0.2,
+      }),
+    );
+    ring.position.set(x, 78, -0.3);
+    const glint = new THREE.Mesh(
+      new THREE.CircleGeometry(0.9, 24),
+      new THREE.MeshBasicMaterial({ color: 0x4d819c, side: THREE.DoubleSide }),
+    );
+    glint.position.set(x + 1.2, 79.2, -0.32);
+    details.add(lens, ring, glint);
+  }
+  const flash = new THREE.Mesh(
+    new THREE.CircleGeometry(2.4, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffe6b9, side: THREE.DoubleSide }),
+  );
+  flash.position.set(131, 78, -0.26);
+  details.add(flash);
+  for (const y of [27, 48]) {
+    const button = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 13, 1.3),
+      new THREE.MeshStandardMaterial({
+        color: 0x8195a7,
+        metalness: 0.8,
+        roughness: 0.27,
+      }),
+    );
+    button.position.set(180, y, 5.1);
+    details.add(button);
+  }
+  details.visible = false;
+  scene.add(details);
+  return details;
+}
+const presentationDetails = makePresentationDetails();
 
 function resize() {
   const { width, height } = viewport.getBoundingClientRect();
@@ -665,9 +904,13 @@ function updateVisibility() {
           ? 0xe5a45c
           : highlight && proof.reservation_conflict_ids.length
             ? 0xb598e8
-            : part.id === "cover_glass"
-              ? 0x557b9f
-              : colors[part.group];
+            : state.preview && part.id === "rear_cover"
+              ? 0x24364c
+              : state.preview && part.id === "cover_glass"
+                ? 0x101b2b
+                : part.id === "cover_glass"
+                  ? 0x557b9f
+                  : colors[part.group];
     mesh.material.color.setHex(tint);
     mesh.visible =
       (!state.isolated || part.id === state.isolated) &&
@@ -693,8 +936,11 @@ function updateVisibility() {
         deferred: -2.1,
       }[part.group] || 0;
     mesh.position.z = baseZ.get(part.id) + spread * state.explode * 9;
-    mesh.material.opacity =
-      part.id === "cover_glass"
+    mesh.material.opacity = state.preview
+      ? part.group === "exterior" || part.group === "display"
+        ? 1
+        : 0.96
+      : part.id === "cover_glass"
         ? part.id === state.selected
           ? 0.5
           : 0.1
@@ -709,7 +955,7 @@ function updateVisibility() {
     mesh.material.depthWrite = mesh.material.opacity >= 1;
     const edges = mesh.userData.featureEdges;
     if (edges) {
-      edges.visible = mesh.visible;
+      edges.visible = mesh.visible && !state.preview;
       edges.material.opacity =
         part.id === state.selected
           ? 0.85
@@ -861,6 +1107,53 @@ function setImmersive(enabled) {
   button.setAttribute("aria-pressed", String(enabled));
   resize();
 }
+function setPreview(enabled) {
+  state.preview = enabled;
+  document.querySelector("#app").classList.toggle("preview", enabled);
+  document.querySelector("#phone-preview").textContent = enabled
+    ? "Engineering view"
+    : "Phone preview";
+  document.querySelector(".stage-kicker").textContent = enabled
+    ? "VISUAL CONCEPT"
+    : "INTERACTIVE MODEL";
+  phoneScreen.visible = enabled;
+  presentationDetails.visible = enabled;
+  ground.visible = !enabled;
+  if (enabled) {
+    state.activeGroup = null;
+    state.isolated = null;
+    state.search = "";
+    state.shell = true;
+    state.glass = true;
+    state.displayLayers = true;
+    state.thermalLayers = true;
+    state.explode = 0;
+    state.keepouts = false;
+    state.deferred = false;
+    state.proofConflicts = false;
+    state.section.enabled = false;
+    document.querySelector("#part-search").value = "";
+    for (const id of [
+      "shell-toggle",
+      "glass-toggle",
+      "display-toggle",
+      "thermal-toggle",
+    ])
+      document.querySelector(`#${id}`).checked = true;
+    document.querySelector("#explode").value = "0";
+    document.querySelector("#explode-value").textContent = "0%";
+    document.querySelector("#section-toggle").checked = false;
+    for (const id of ["keepouts-toggle", "deferred-toggle", "proof-toggle"])
+      document.querySelector(`#${id}`).checked = false;
+    renderGroups();
+    renderParts();
+  }
+  updateVisibility();
+  updateSection();
+  if (selectionBox) selectionBox.visible = !enabled;
+  resize();
+  setView(enabled ? "preview" : "iso");
+}
 function setTab() {
   for (const tab of ["inspect", "program", "proof", "hardware"]) {
     document
@@ -888,6 +1181,7 @@ function setView(view) {
   const direction = new THREE.Vector3(
     ...{
       iso: [160, -175, 125],
+      preview: [0, -25, 240],
       front: [0, 0, 240],
       rear: [0, 0, -240],
       side: [250, 0, 0],
@@ -897,18 +1191,32 @@ function setView(view) {
   const horizontalFov =
     2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
   const radius = Math.hypot(extent.length, extent.width, extent.thickness) / 2;
-  const distance =
-    (radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2)) *
-    (camera.aspect < 1.4 ? 0.96 : 0.78);
+  const presentationFit =
+    state.preview && ["preview", "front", "rear"].includes(view);
+  const distance = presentationFit
+    ? Math.max(
+        extent.width /
+          (2 * Math.tan(verticalFov / 2) * (camera.aspect < 1.4 ? 0.9 : 0.78)),
+        extent.length /
+          (2 *
+            Math.tan(horizontalFov / 2) *
+            (camera.aspect < 1.4 ? 0.9 : 0.78)),
+      )
+    : (radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2)) *
+      (camera.aspect < 1.4 ? 0.96 : 0.78);
   camera.up.set(
     0,
-    view === "front" || view === "rear" ? 1 : 0,
-    view === "front" || view === "rear" ? 0 : 1,
+    view === "front" || view === "rear" || view === "preview" ? 1 : 0,
+    view === "front" || view === "rear" || view === "preview" ? 0 : 1,
   );
   camera.position.copy(target).addScaledVector(direction, distance);
   controls.target.copy(target);
   controls.update();
   state.view = view;
+  document.querySelector(".preview-caption span").textContent =
+    view === "rear"
+      ? "VISUAL CONCEPT · ILLUSTRATIVE EXTERIOR"
+      : "VISUAL CONCEPT · ILLUSTRATIVE INTERFACE";
   document
     .querySelectorAll("[data-view]")
     .forEach((button) =>
@@ -972,7 +1280,10 @@ renderer.domElement.addEventListener("pointerleave", () => {
 });
 renderer.domElement.addEventListener("click", (event) => {
   const id = partAtPointer(event);
-  if (id) selectPart(id);
+  if (id) {
+    if (state.preview) setPreview(false);
+    selectPart(id);
+  }
 });
 document.querySelector("#part-search").addEventListener("input", (event) => {
   state.search = event.target.value.trim().toLowerCase();
@@ -991,7 +1302,12 @@ document.querySelector("#show-all").addEventListener("click", () => {
 document
   .querySelector("#fit-model")
   .addEventListener("click", () => setView("iso"));
+document.querySelector("#phone-preview").addEventListener("click", () => {
+  if (!state.preview && state.model !== "concept") displayModel("concept");
+  setPreview(!state.preview);
+});
 document.querySelector("#reveal-internals").addEventListener("click", () => {
+  if (state.preview) setPreview(false);
   state.glass = false;
   state.displayLayers = false;
   state.thermalLayers = false;
@@ -1078,6 +1394,7 @@ for (const tab of ["inspect", "program", "proof", "hardware"])
   });
 
 function displayModel(model) {
+  if (state.preview && model !== "concept") setPreview(false);
   hoverCard.hidden = true;
   for (const [id, mesh] of meshes) mesh.position.z = baseZ.get(id);
   if (modelRoot) scene.remove(modelRoot);
@@ -1289,6 +1606,7 @@ try {
       ? requestedModel
       : "concept",
   );
+  if (!requestedTab && !requestedModel) setPreview(true);
 } catch (error) {
   document
     .querySelector("#viewport")

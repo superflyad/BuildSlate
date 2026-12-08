@@ -6,7 +6,7 @@ Changes to the BuildSlate software and repository workflow are recorded here. En
 
 ## 0.2.0 - 2026-12-08
 
-- Improved the assembly viewer with differentiated surface finishes, clearer CAD feature edges, brighter part selection, hover evidence and dimensions, wider model framing, and a one-click internal view with separate cover-glass, display-layer, and thermal-layer controls. The geometry and evidence classes remain provisional.
+- Added a visual phone preview with illustrative front and rear details and a direct path into the full engineering workspace. Improved surface finishes, CAD feature edges, hover evidence and dimensions, model framing, and a one-click internal view with separate cover-glass, display-layer, and thermal-layer controls. Presentation graphics are separate from the provisional CAD and proof records; the screen is not a working interface.
 
 - Screen Kadi's published 7-inch AMOLED panel dimensions and tolerances against the current body and display reserve; retain the blocked display gate and show the source in the public viewer.
 

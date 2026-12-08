@@ -1,6 +1,6 @@
 # Assembly viewer
 
-The viewer is a local, read-only view of the Slate Pocket v1R editable concept CAD. It combines generated assembly geometry, part source references, evidence classes, keepouts, and the current program gate context. It does not edit repository inputs.
+The viewer opens with a visual phone preview, illustrative exterior details, and a nonfunctional screen. Rotate the concept or use Front and Rear views. Switch to **Engineering view** for the Slate Pocket v1R editable concept CAD, generated assembly geometry, part source references, evidence classes, keepouts, and current program gate context. Preview details are presentation graphics and are not part of the CAD or proof records. The viewer does not edit repository inputs.
 
 The public viewer is at [superflyad.github.io/BuildSlate](https://superflyad.github.io/BuildSlate/). Open the [128 GB external-package outline study](https://superflyad.github.io/BuildSlate/?model=memory8), [compact Micron 128 GB outline study](https://superflyad.github.io/BuildSlate/?model=compact8&tab=proof), [phone collision study](https://superflyad.github.io/BuildSlate/?model=phonefit&tab=proof), [compact memory and modem outline](https://superflyad.github.io/BuildSlate/?model=compactphone&tab=proof), [USB connector outline](https://superflyad.github.io/BuildSlate/?model=usbfit&tab=proof), [battery pack collision study](https://superflyad.github.io/BuildSlate/?model=batteryfit&tab=proof), [CAD proof](https://superflyad.github.io/BuildSlate/?tab=proof), or [hardware readiness](https://superflyad.github.io/BuildSlate/?tab=hardware) directly. The external package boxes are not the observed X2 memory-on-package layout. The GitHub Pages deployment runs from `main` after repository validation and CAD export succeed.
 
@@ -23,6 +23,7 @@ Open the local address printed by Vite. If the assembly check reports stale outp
 | Control | Use |
 | --- | --- |
 | Drag, scroll, select | Rotate, zoom, and inspect a part in the 3D viewport. |
+| Phone preview / Engineering view | Switch between a simplified visual presentation and the full technical inspection workspace. Selecting the phone opens its part details in Engineering view. |
 | Model selector | Switch between the 41-solid baseline, two 45-solid two-sided memory studies, 46-solid rejected modem layout, 46-solid compact modem outline study, 41-solid USB and battery envelope studies, and original 26 planning boxes. |
 | 3D, Front, Rear, Side | Switch to a fixed camera orientation. |
 | Fit model, Expand view | Restore the assembly camera or give the model the full browser area. Press Escape to leave the expanded view. |

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0c1523" />
     <meta
       name="description"
-      content="Traceable provisional assembly viewer for Slate Pocket v1R."
+      content="Visual concept and traceable engineering assembly viewer for Slate Pocket v1R."
     />
     <title>BuildSlate | Assembly Viewer</title>
   </head>
@@ -129,6 +129,14 @@
                 >Drag to orbit · Scroll to zoom · Click a part to inspect</span
               >
             </div>
+            <div class="preview-caption">
+              <span>VISUAL CONCEPT · ILLUSTRATIVE INTERFACE</span>
+              <h1>Slate Pocket v1R</h1>
+              <p>
+                Explore the form. Open the engineering view to inspect every
+                layer, source, and unresolved proof.
+              </p>
+            </div>
             <div id="hover-card" class="hover-card" hidden></div>
           </div>
           <div class="stage-actions">
@@ -139,6 +147,9 @@
               ><button data-view="side">Side</button>
             </div>
             <div class="stage-tools">
+              <button id="phone-preview" class="fit-button" type="button">
+                Phone preview
+              </button>
               <button id="reveal-internals" class="fit-button" type="button">
                 Reveal internals
               </button>

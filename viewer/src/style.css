@@ -462,6 +462,68 @@ summary:focus-visible {
 .hover-card small {
   color: #a8c0d2;
 }
+.preview-caption {
+  display: none;
+}
+#app.preview .workspace {
+  display: block;
+  height: calc(100vh - 120px);
+  min-height: 570px;
+}
+#app.preview .left-panel,
+#app.preview .right-panel,
+#app.preview .model-switch,
+#app.preview .stage-bottom,
+#app.preview .stage-metrics,
+#app.preview .viewport-guide,
+#app.preview #fit-model,
+#app.preview #immersive-view {
+  display: none;
+}
+#app.preview .stage {
+  height: 100%;
+}
+#app.preview .stage-top {
+  height: 78px;
+  background: #101d2b;
+}
+#app.preview .stage-actions {
+  background: #101d2b;
+}
+#app.preview .preview-caption {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: 32px;
+  bottom: 26px;
+  max-width: 245px;
+  padding: 14px 16px;
+  color: #d8e7f1;
+  background: #101e30d9;
+  border: 1px solid #3b5970;
+  border-radius: 8px;
+  pointer-events: none;
+  box-shadow: 0 12px 28px #08131d99;
+}
+.preview-caption span {
+  color: #e5bb79;
+  font:
+    600 10px Consolas,
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.preview-caption h1 {
+  margin: 8px 0 4px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.preview-caption p {
+  margin: 0;
+  color: #b5c9da;
+  font-size: 11px;
+  line-height: 1.45;
+}
 .load-error {
   position: absolute;
   top: 25%;
@@ -1053,6 +1115,21 @@ summary:focus-visible {
   }
 }
 @media (max-width: 620px) {
+  #app.preview .workspace {
+    height: calc(100vh - 152px);
+    min-height: 520px;
+  }
+  #app.preview .stage {
+    min-height: 0;
+  }
+  #app.preview .viewport {
+    flex: 1;
+    height: auto;
+    min-height: 300px;
+  }
+  #app.preview .preview-caption {
+    display: none;
+  }
   .topbar {
     height: 58px;
   }
